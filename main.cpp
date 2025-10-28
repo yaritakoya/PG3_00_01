@@ -3,46 +3,49 @@
 #include <time.h>
 #include <windows.h>
 
-// コールバック関数のプロトタイプ宣言
-/*型として定義*/ void (*Callback)(int result);
+// 判定関数のプロトタイプ宣言
+void ShowResult(int roll, int userGuess);
+
+// 遅延実行関数
+void DelayReveal(void (*fn)(int, int), unsigned int delayMs, int roll, int userGuess) {
+    Sleep(delayMs);           // 指定ミリ秒だけ待つ
+    fn(roll, userGuess);      // 指定の関数を呼び出す
+}
 
 // サイコロの出目を決定する関数
 int roll_dice() {
-    return /*ランダム関数で1～6のどれかを返す*/;
+    // ランダム関数で1～6のどれかを返す
+    return rand() % 6 + 1;
 }
 
-// 判定を行うコールバック関数
-void judge_result(int result) {
+// 結果表示関数（判定処理）
+void ShowResult(int roll, int userGuess) {
+    printf("出目は %d でした。\n", roll);
 
-    int input;
-
-    printf("サイコロの出目が奇数(1)か偶数(2)か入力:");
-    scanf_s("%d", &input);
-
-    printf("判定中...\n");
-
-    Sleep(3000);
-
-    if ((result % 2 == 1 && input == 1) || (result % 2 == 0 && input == 2)) {
-        printf("正解\n");
+    // 奇数・偶数の判定
+    if ((roll % 2 == 1 && userGuess == 1) || (roll % 2 == 0 && userGuess == 0)) {
+        printf("正解です！\n");
     } else {
-        printf("不正解\n");
+        printf("不正解です。\n");
     }
-
-    printf("サイコロの目は%d\n", result);
 }
 
 // メイン関数
 int main() {
+    // 乱数の初期化
+    srand((unsigned)time(NULL));
 
-    srand((int)time(NULL));
+    int userGuess;
 
-    int dice_result = roll_dice();
+    // ユーザー入力
+    printf("奇数＝1、偶数＝0 を入力してください：");
+    scanf_s("%d", &userGuess);
 
-    Callback callback = /*実行したい関数のアドレス*/;
+    // 出目を生成
+    int roll = roll_dice();
 
-    /*サイコロの値を引数にして関数ポインタから関数を実行*/
+    // 遅延実行関数を使って3秒後に結果を表示
+    DelayReveal(ShowResult, 3000, roll, userGuess);
 
     return 0;
 }
-
