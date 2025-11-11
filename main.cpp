@@ -1,51 +1,61 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-#include <windows.h>
+#include <iostream>
+using namespace std;
 
-// 判定関数のプロトタイプ宣言
-void ShowResult(int roll, int userGuess);
+class Enemy {
+public:
+    void Update();   // 状態の更新
 
-// 遅延実行関数
-void DelayReveal(void (*fn)(int, int), unsigned int delayMs, int roll, int userGuess) {
-    Sleep(delayMs);           // 指定ミリ秒だけ待つ
-    fn(roll, userGuess);      // 指定の関数を呼び出す
+    void Approach(); // 接近
+    void Attack();   // 攻撃
+    void Retreat();  // 離脱
+
+    // 関数ポインタテーブル
+    static void (Enemy::* table[])();
+
+private:
+    int index = 0; // 関数テーブルのインデックス
+};
+
+void Enemy::Approach() {
+    cout << "敵が接近！" << endl;
 }
 
-// サイコロの出目を決定する関数
-int roll_dice() {
-    // ランダム関数で1～6のどれかを返す
-    return rand() % 6 + 1;
+void Enemy::Attack() {
+    cout << "敵が攻撃！" << endl;
 }
 
-// 結果表示関数（判定処理）
-void ShowResult(int roll, int userGuess) {
-    printf("出目は %d でした。\n", roll);
+void Enemy::Retreat() {
+    cout << "敵が離脱！" << endl;
+}
 
-    // 奇数・偶数の判定
-    if ((roll % 2 == 1 && userGuess == 1) || (roll % 2 == 0 && userGuess == 0)) {
-        printf("正解です！\n");
-    } else {
-        printf("不正解です。\n");
+void Enemy::Update() {
+
+    // 関数テーブルから関数を実行
+    (this->*table[index])();
+
+    cout << "次の状態に移行 (0: はい、 他: いいえ) ";
+    int input;
+    cin >> input;
+
+    if (input == 0) {
+        index = (index + 1) % 3;
     }
 }
 
-// メイン関数
+// メンバ関数ポインタテーブル
+void (Enemy::* Enemy::table[])() = {
+    &Enemy::Approach, // インデックス0
+    &Enemy::Attack,   // インデックス1
+    &Enemy::Retreat   // インデックス2
+};
+
 int main() {
-    // 乱数の初期化
-    srand((unsigned)time(NULL));
 
-    int userGuess;
+    Enemy enemy;
 
-    // ユーザー入力
-    printf("奇数＝1、偶数＝0 を入力してください：");
-    scanf_s("%d", &userGuess);
-
-    // 出目を生成
-    int roll = roll_dice();
-
-    // 遅延実行関数を使って3秒後に結果を表示
-    DelayReveal(ShowResult, 3000, roll, userGuess);
+    while (1) {
+        enemy.Update(); // 敵クラス実体enemyを更新
+    }
 
     return 0;
 }
