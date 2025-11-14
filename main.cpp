@@ -1,61 +1,49 @@
 #include <iostream>
-using namespace std;
 
-class Enemy {
+//クラステンプレート
+template <typename T1, typename T2>
+class TemplateClass {
 public:
-    void Update();   // 状態の更新
+    // コンストラクタ
+    TemplateClass(T1 number1, T2 number2) :
+        Number1(number1), Number2(number2) {
+    }
 
-    void Approach(); // 接近
-    void Attack();   // 攻撃
-    void Retreat();  // 離脱
-
-    // 関数ポインタテーブル
-    static void (Enemy::* table[])();
+    T1 Min()
+    {
+        if (Number1 < Number2)
+            return static_cast<T1>(Number1);
+        else
+            return static_cast<T1>(Number2);
+    }
 
 private:
-    int index = 0; // 関数テーブルのインデックス
-};
-
-void Enemy::Approach() {
-    cout << "敵が接近！" << endl;
-}
-
-void Enemy::Attack() {
-    cout << "敵が攻撃！" << endl;
-}
-
-void Enemy::Retreat() {
-    cout << "敵が離脱！" << endl;
-}
-
-void Enemy::Update() {
-
-    // 関数テーブルから関数を実行
-    (this->*table[index])();
-
-    cout << "次の状態に移行 (0: はい、 他: いいえ) ";
-    int input;
-    cin >> input;
-
-    if (input == 0) {
-        index = (index + 1) % 3;
-    }
-}
-
-// メンバ関数ポインタテーブル
-void (Enemy::* Enemy::table[])() = {
-    &Enemy::Approach, // インデックス0
-    &Enemy::Attack,   // インデックス1
-    &Enemy::Retreat   // インデックス2
+    T1 Number1; // number1の値を格納する変数1
+    T2 Number2; // number2の値を格納する変数2
 };
 
 int main() {
 
-    Enemy enemy;
+    // テンプレートから6種類のクラスを定義
+    TemplateClass<int, float>   intFloatTemplate(100, 50.0f);     //①
+    TemplateClass<int, double>  intDoubleTemplate(80, 20.0);      //②
+    TemplateClass<float, int>   floatIntTemplate(2.0f, 18);       //③
+    TemplateClass<float, double> floatDoubleTemplate(11.0f, 3.5); //④
+    TemplateClass<double, int>  doubleIntTemplate(234.0, 123);    //⑤
+    TemplateClass<double, float> doubleFloatTemplate(400.1, 500.2f); //⑥
 
-    while (1) {
-        enemy.Update(); // 敵クラス実体enemyを更新
-    }
+    std::cout << "int(100)とfloat(50.0f)を比べて小さい数字を返す："
+        << intFloatTemplate.Min() << std::endl;
+    std::cout << "int(80)とdouble(20.0)を比べて小さい数字を返す："
+        << intDoubleTemplate.Min() << std::endl;
+    std::cout << "float(2.0f)とint(18)を比べて小さい数字を返す："
+        << floatIntTemplate.Min() << std::endl;
+    std::cout << "float(11.0f)とdouble(3.5)を比べて小さい数字を返す："
+        << floatDoubleTemplate.Min() << std::endl;
+    std::cout << "double(234.0)とint(123)を比べて小さい数字を返す："
+        << doubleIntTemplate.Min() << std::endl;
+    std::cout << "double(400.1)とfloat(500.2)を比べて小さい数字を返す："
+        << doubleFloatTemplate.Min() << std::endl;
 
     return 0;
 }
