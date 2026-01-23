@@ -1,23 +1,77 @@
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <vector>
 #include <thread>
+#include <mutex>
 
-using namespace std;
+std::vector<std::vector<int>> mapData;
+std::mutex mapMutex;
+bool isLoaded = false;
 
-void PrintThread(uint32_t num) {
-	cout << "thread" << num << endl;
+// CSV読み込み処理（別スレッド）
+void LoadCSV(const std::string& filename)
+{
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        std::cerr << "CSVファイルを開けません\n";
+        return;
+    }
+
+    std::vector<std::vector<int>> tempMap;
+    std::string line;
+
+    while (std::getline(file, line)) {
+        std::stringstream ss(line);
+        std::string cell;
+        std::vector<int> row;
+
+        while (std::getline(ss, cell, ',')) {
+            row.push_back(std::stoi(cell));
+        }
+        tempMap.push_back(row);
+    }
+
+    // 共有データをロックして代入
+    {
+        std::lock_guard<std::mutex> lock(mapMutex);
+        mapData = tempMap;
+        isLoaded = true;
+    }
 }
 
-int main() {
+// マップチップ描画
+void DrawMap()
+{
+    std::lock_guard<std::mutex> lock(mapMutex);
 
-	thread t1(PrintThread, 1);
-	t1.join();
+    for (const auto& row : mapData) {
+        for (int chip : row) {
+            if (chip == 0) std::cout << ".";
+            else if (chip == 1) std::cout << "#";
+            else std::cout << "?";
+        }
+        std::cout << "\n";
+    }
+}
 
-	thread t2(PrintThread, 2);
-	t2.join();
+int main()
+{
+    // CSV読み込みを別スレッドで実行
+    std::thread loadThread(LoadCSV, "map.csv");
 
-	thread t3(PrintThread, 3);
-	t3.join();
+    // 読み込み完了を待つ
+    while (true) {
+        {
+            std::lock_guard<std::mutex> lock(mapMutex);
+            if (isLoaded) break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
 
+    // 描画
+    DrawMap();
 
-	return 0;
+    loadThread.join();
+    return 0;
 }
